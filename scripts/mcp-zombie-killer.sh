@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export LC_ALL=C  # decimal points and dates independent of the user locale
 
 # MCP Zombie Killer — find node/mcp processes running too long and hot.
 #
@@ -37,29 +38,43 @@ if ! command -v ps >/dev/null 2>&1; then
   exit 1
 fi
 
-# List candidate processes: node, mcp, mcp-server, or similar.
-candidates=$(ps -eo pid,etime,pcpu,comm,args | awk -v max_age="$MAX_AGE_MIN" '
-  $4 ~ /^(node|mcp|mcp-server|mcp-|npm|npx)$/ {
+# Listing: PID, CPU and identity (start time + command). The identity comes from the same
+# snapshot that selected the process, so a reused PID never matches.
+candidates=$(ps -eo pid,lstart,etime,pcpu,args | awk -v max_age="$MAX_AGE_MIN" '
+  {
+    name = $9
+    sub(/^.*\//, "", name)
+    if (name !~ /^(node|mcp|mcp-server|mcp-|npm|npx)$/) next
     # Parse etime [DD-]HH:MM:SS
-    t = $2
+    t = $7
     days = 0; hours = 0; mins = 0; secs = 0
     if (match(t, /-/)) { days = substr(t, 1, RSTART-1); t = substr(t, RSTART+1) }
     n = split(t, parts, /:/)
     if (n == 3) { hours = parts[1]; mins = parts[2]; secs = parts[3] }
     else if (n == 2) { mins = parts[1]; secs = parts[2] }
     else if (n == 1) { secs = parts[1] }
-    total_min = days*1440 + hours*60 + mins + secs/60
-    if (total_min >= max_age) print $0
+    if (days*1440 + hours*60 + mins + secs/60 < max_age) next
+    id = $2 " " $3 " " $4 " " $5 " " $6
+    for (k = 9; k <= NF; k++) id = id " " $k
+    print $1 "\t" $8 "\t" id
   }
 ')
 
-# Start time and command identify a process; a PID alone can be reused.
-identity() { ps -p "$1" -o lstart= -o args= 2>/dev/null || true; }
+identity() { ps -p "$1" -o lstart= -o args= 2>/dev/null | awk '{$1=$1; print; exit}' || true; }
+
+if [[ -e "$ALLOWLIST" && ! ( -f "$ALLOWLIST" && -r "$ALLOWLIST" ) ]]; then
+  log "ERROR: cannot read $ALLOWLIST; nothing was signalled"
+  echo "cannot read $ALLOWLIST; nothing was signalled" >&2
+  exit 1
+fi
 
 allowed() {
-  [[ -r "$ALLOWLIST" ]] || return 1
+  [[ -e "$ALLOWLIST" ]] || return 1
   local entry
   while IFS= read -r entry || [[ -n "$entry" ]]; do
+    entry="${entry//$'\r'/}"
+    entry="${entry#"${entry%%[![:space:]]*}"}"
+    entry="${entry%"${entry##*[![:space:]]}"}"
     [[ -z "$entry" || "$entry" == \#* ]] && continue
     [[ "$1" == *"$entry"* ]] && return 0
   done < "$ALLOWLIST"
@@ -68,13 +83,9 @@ allowed() {
 
 killed=0
 found=0
-while IFS= read -r line; do
-  [[ -z "$line" ]] && continue
-  pid=$(printf '%s' "$line" | awk '{print $1}')
-  cpu=$(printf '%s' "$line" | awk '{print $3}')
-  awk -v c="$cpu" -v m="$MAX_CPU" 'BEGIN {exit !(c >= m)}' || continue
-  id=$(identity "$pid")
-  [[ -z "$id" ]] && continue
+while IFS=$'\t' read -r pid cpu id; do
+  [[ -z "$pid" ]] && continue
+  awk -v c="$cpu" -v m="$MAX_CPU" 'BEGIN {exit !(c + 0 >= m + 0)}' || continue
   if allowed "$id"; then
     log "Allowlisted PID $pid"
     continue

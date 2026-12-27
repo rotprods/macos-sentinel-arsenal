@@ -433,7 +433,7 @@
               </div>
               <div>
                 <h3 class="text-lg font-bold text-white mb-1">MCP Zombie Killer</h3>
-                <p class="text-slate-400 text-sm">Kills orphaned <code class="text-emerald-400">node</code>/<code class="text-emerald-400">mcp</code> processes running >4h with >5% CPU. Essential if you run AI agents.</p>
+                <p class="text-slate-400 text-sm">Reports orphaned <code class="text-emerald-400">node</code>/<code class="text-emerald-400">mcp</code> processes running >4h with >5% CPU. Essential if you run AI agents.</p>
               </div>
             </div>
             <i data-lucide="chevron-down" class="chevron w-5 h-5 text-slate-500 flex-shrink-0 mt-1"></i>
@@ -446,7 +446,7 @@
               </div>
               <div>
                 <p class="text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2">Real example</p>
-                <p class="text-slate-300 text-sm leading-relaxed">A las 3 AM un agente MCP queda colgado al 30% CPU. A las 3:30, el agente envía <span class="text-emerald-400">SIGTERM</span>. Si sigue vivo, <span class="text-emerald-400">SIGKILL</span>. Recibes una notificación: <span class="text-emerald-400">"Terminated 1 long-running MCP/node processes"</span>.</p>
+                <p class="text-slate-300 text-sm leading-relaxed">A las 3 AM un agente MCP queda colgado al 30% CPU. A las 3:30 recibes una notificación. Revisas el registro y, si quieres cerrarlo, ejecutas el script con <span class="text-emerald-400">--apply</span>.</p>
               </div>
               <div class="warning-box rounded-lg p-4">
                 <p class="text-amber-400 text-xs font-bold uppercase tracking-wider mb-2">Tune it</p>

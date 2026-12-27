@@ -17,24 +17,30 @@ cat > "$TMP/bin/ps" <<'PS'
 #!/usr/bin/env bash
 if [[ "$1" == "-p" ]]; then
   kill -0 "$2" 2>/dev/null || exit 1
-  n=$(( $(cat "$FAKE_DIR/calls" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$FAKE_DIR/calls"
-  if [[ -n "${FAKE_REUSE:-}" && "$n" -gt 1 ]]; then echo "Tue Jan  2 00:00:00 2024 other"; else echo "Mon Jan  1 00:00:00 2024 node $FAKE_ARGS"; fi
+  if [[ -n "${FAKE_REUSE:-}" ]]; then echo "Tue Jan  2 00:00:00 2024 vim thesis.txt"; else echo "Mon Jan  1 00:00:00 2024 /opt/homebrew/bin/node $FAKE_ARGS"; fi
 else
-  echo "  PID ELAPSED %CPU COMM ARGS"
-  echo "$FAKE_PID 05:00:00 ${FAKE_CPU:-50.0} node node $FAKE_ARGS"
+  cpu="${FAKE_CPU:-50.0}"; [[ "${LC_ALL:-}" == C ]] || cpu="${cpu/./,}"
+  echo "  PID STARTED ELAPSED %CPU ARGS"
+  echo "$FAKE_PID Mon Jan  1 00:00:00 2024 05:00:00 $cpu /opt/homebrew/bin/node $FAKE_ARGS"
 fi
 PS
 chmod +x "$TMP/bin/ps"
-export FAKE_DIR="$TMP" FAKE_ARGS="worker.js" SENTINEL_HOME="$TMP/sentinel"
-run() { rm -f "$TMP/calls"; PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/mcp-zombie-killer.sh" "$@"; }
+export FAKE_ARGS="worker.js" SENTINEL_HOME="$TMP/sentinel"
+run() { PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/mcp-zombie-killer.sh" "$@"; }
 spawn() { sleep 300 & FAKE_PID=$!; export FAKE_PID; PIDS+=("$FAKE_PID"); disown; }
 
-spawn; run
+spawn; FAKE_CPU=12.5 run
+check "finds node by full path" grep -q "Would terminate PID $FAKE_PID" "$SENTINEL_HOME/logs/mcp-zombie-killer.log"
 check "reports without killing" alive "$FAKE_PID"
 mkdir -p "$SENTINEL_HOME"; printf '# note\n\nworker.js' > "$SENTINEL_HOME/zombie-allowlist.txt"
 run --apply
 check "allowlisted process survives" alive "$FAKE_PID"
-rm "$SENTINEL_HOME/zombie-allowlist.txt"
+printf 'worker.js \r\n' > "$SENTINEL_HOME/zombie-allowlist.txt"; run --apply
+check "CRLF and trailing spaces still protect" alive "$FAKE_PID"
+rm "$SENTINEL_HOME/zombie-allowlist.txt"; mkdir "$SENTINEL_HOME/zombie-allowlist.txt"
+run --apply 2>/dev/null; check "unreadable allowlist stops the run" test "$?" -eq 1
+check "and nothing was signalled" alive "$FAKE_PID"
+rmdir "$SENTINEL_HOME/zombie-allowlist.txt"
 FAKE_REUSE=1 run --apply
 check "reused pid is not signalled" alive "$FAKE_PID"
 FAKE_CPU=1.0 run --apply

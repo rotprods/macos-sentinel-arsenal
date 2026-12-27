@@ -38,7 +38,7 @@ After install:
 | Agent | What it does | Frequency |
 |---|---|---|
 | **Filesystem Tripwire** | Detects unexpected changes in critical files using SHA-256 baselines | Every 15 min |
-| **MCP Zombie Killer** | Kills orphaned `node`/`mcp` processes running >4h and >5% CPU | Every 30 min |
+| **MCP Zombie Killer** | Reports orphaned `node`/`mcp` processes running >4h and >5% CPU | Every 30 min |
 | **BlockBlock Keepalive** | Ensures BlockBlock Helper.app stays running | Every 30 min |
 | **LuLu Posture Monitor** | Verifies LuLu is active and warns on permissive rules | 10:00 + at login |
 | **Port Sweep Monitor** | Alerts on wildcard-bound listeners | Every 10 min |
