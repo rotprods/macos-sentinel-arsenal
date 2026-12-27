@@ -15,7 +15,7 @@ log "🛡️ Starting security hardening..."
 
 # ── 1. FIX .ENV PERMISSIONS ──────────────────────────────────
 log "=== 1. Fixing .env permissions ==="
-find ~/Documents -name ".env*" -not -path "*/node_modules/*" 2>/dev/null | while read f; do
+find ~/Documents -type f -name ".env*" -not -path "*/node_modules/*" 2>/dev/null | while IFS= read -r f; do
     CURRENT=$(stat -f "%Sp" "$f")
     if [ "$CURRENT" != "-rw-------" ]; then
         chmod 600 "$f"

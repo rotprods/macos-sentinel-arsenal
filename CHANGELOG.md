@@ -2,6 +2,14 @@
 
 All notable changes to `macos-sentinel-arsenal` are documented in this file.
 
+## [Unreleased]
+
+### Changed
+
+- `mcp-zombie-killer` reports by default; terminating processes now requires `--apply`.
+- Processes can be protected with an allowlist, and their identity is checked again before each signal.
+- `harden.sh` no longer follows symbolic links when fixing `.env` permissions.
+
 ## [1.0.0] - 2026-07-17
 
 ### Added

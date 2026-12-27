@@ -30,7 +30,7 @@ cd macos-sentinel-arsenal
 | Agent | What it does | Frequency |
 |---|---|---|
 | **Filesystem Tripwire** | Detects unexpected changes in critical files using SHA-256 baselines | Every 15 min |
-| **MCP Zombie Killer** | Kills orphaned `node`/`mcp` processes running >4h and consuming >5% CPU | Every 30 min |
+| **MCP Zombie Killer** | Reports orphaned `node`/`mcp` processes running >4h and consuming >5% CPU | Every 30 min |
 | **BlockBlock Keepalive** | Ensures [Objective-See BlockBlock](https://objective-see.org/tools.html) Helper.app stays running | Every 30 min |
 | **LuLu Posture Monitor** | Verifies [Objective-See LuLu](https://objective-see.org/tools.html) is active and warns on overly permissive defaults | 10:00 + at login |
 | **Port Sweep Monitor** | Alerts when processes bind to wildcard interfaces (`0.0.0.0`/`::`) instead of localhost | Every 10 min |
