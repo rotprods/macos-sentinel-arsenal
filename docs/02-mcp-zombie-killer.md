@@ -11,7 +11,7 @@ Reports orphaned `node`/`mcp` processes that run too long and consume too much C
 
 ## Protected processes
 
-Add one text per line to `~/.local/share/sentinel-arsenal/zombie-allowlist.txt`. A process whose command contains that text is never signalled. Lines starting with `#` are ignored.
+Add one text per line to `~/.local/share/sentinel-arsenal/zombie-allowlist.txt`. A process whose command contains that text is never signalled. Use plain ASCII text: for a path with accents, use the part without them. The script stops if it cannot read or use the list. Lines starting with `#` are ignored.
 
 ```bash
 echo "my-agent/server.js" >> ~/.local/share/sentinel-arsenal/zombie-allowlist.txt

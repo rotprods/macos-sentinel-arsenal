@@ -68,6 +68,13 @@ if [[ -e "$ALLOWLIST" && ! ( -f "$ALLOWLIST" && -r "$ALLOWLIST" ) ]]; then
   exit 1
 fi
 
+# ps rewrites accented characters, so such an entry would never match. Stop instead of ignoring it.
+if [[ -e "$ALLOWLIST" ]] && grep -v '^[[:space:]]*#' "$ALLOWLIST" | tr -d '\t\r' | grep -q '[^ -~]'; then
+  log "ERROR: $ALLOWLIST has non-ASCII entries; nothing was signalled"
+  echo "$ALLOWLIST: use only ASCII text in each entry; nothing was signalled" >&2
+  exit 1
+fi
+
 allowed() {
   [[ -e "$ALLOWLIST" ]] || return 1
   local entry

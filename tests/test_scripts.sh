@@ -37,6 +37,11 @@ run --apply
 check "allowlisted process survives" alive "$FAKE_PID"
 printf 'worker.js \r\n' > "$SENTINEL_HOME/zombie-allowlist.txt"; run --apply
 check "CRLF and trailing spaces still protect" alive "$FAKE_PID"
+printf '# diseño\nworker.js\n' > "$SENTINEL_HOME/zombie-allowlist.txt"; run --apply
+check "accents in comments are fine" alive "$FAKE_PID"
+printf 'diseño/worker.js\n' > "$SENTINEL_HOME/zombie-allowlist.txt"
+run --apply 2>/dev/null; check "non-ASCII entry stops the run" test "$?" -eq 1
+check "and the process survives" alive "$FAKE_PID"
 rm "$SENTINEL_HOME/zombie-allowlist.txt"; mkdir "$SENTINEL_HOME/zombie-allowlist.txt"
 run --apply 2>/dev/null; check "unreadable allowlist stops the run" test "$?" -eq 1
 check "and nothing was signalled" alive "$FAKE_PID"
