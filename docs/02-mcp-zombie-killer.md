@@ -1,12 +1,23 @@
 # MCP Zombie Killer
 
-Kills orphaned `node`/`mcp` processes that run too long and consume too much CPU.
+Reports orphaned `node`/`mcp` processes that run too long and consume too much CPU.
 
 ## What it does
 
 - Scans for processes matching `node`, `mcp`, `mcp-server`, `npm`, or `npx`.
 - Targets processes older than 4 hours and using at least 5% CPU.
-- Sends `TERM`, waits 2 seconds, then `KILL` if still alive.
+- Only logs and notifies by default. The LaunchAgent runs in this mode.
+- With `--apply`, sends `TERM`, waits 2 seconds, then `KILL` if the same process is still alive.
+
+## Protected processes
+
+Add one text per line to `~/.local/share/sentinel-arsenal/zombie-allowlist.txt`. A process whose command contains that text is never signalled. Lines starting with `#` are ignored.
+
+```bash
+echo "my-agent/server.js" >> ~/.local/share/sentinel-arsenal/zombie-allowlist.txt
+./scripts/mcp-zombie-killer.sh            # report
+./scripts/mcp-zombie-killer.sh --apply    # terminate
+```
 
 ## Tuning
 
